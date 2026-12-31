@@ -5,7 +5,23 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "smard-energy-pipeline"
 version = "0.1.0"
+description = "Data engineering pipeline ingesting German grid data from the SMARD API into MySQL with a Streamlit dashboard."
 requires-python = ">=3.11"
+dependencies = [
+    "httpx",
+    "pydantic",
+    "pymysql",
+    "python-dotenv",
+    "pandas",
+    "plotly",
+    "streamlit",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]
