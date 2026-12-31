@@ -62,6 +62,6 @@ streamlit run src/smard_energy_pipeline/app.py
 ```
 
 ## Roadmap
-- [ ] Add MySQL analytics views (`sql/analytics.sql`) for renewable share and daily peak demand
-- [ ] Add `pytest` unit test suite (`tests/test_smard_client.py`) and re-enable in CI
+- [x] Add MySQL analytics views (`sql/analytics.sql`) for renewable share and daily peak demand
+- [x] Add `pytest` unit test suite (`tests/test_smard_client.py`) and re-enable in CI
 - [ ] Containerize with Docker Compose (MySQL + pipeline + dashboard)
