@@ -1,0 +1,53 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: smard-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-smardpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-smard_energy}
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./sql/analytics.sql:/docker-entrypoint-initdb.d/02-analytics.sql:ro
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-P", "3306", "-u", "root", "-p${MYSQL_PASSWORD:-smardpass}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  pipeline:
+    build: .
+    container_name: smard-pipeline
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-smardpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-smard_energy}
+    command: ["python", "-m", "smard_energy_pipeline.main"]
+    restart: "no"
+
+  dashboard:
+    build: .
+    container_name: smard-dashboard
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-smardpass}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-smard_energy}
+    ports:
+      - "8501:8501"
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
