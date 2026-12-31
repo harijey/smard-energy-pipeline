@@ -32,9 +32,13 @@ def load_energy_data() -> pd.DataFrame:
 
     df["ts_utc"] = pd.to_datetime(df["ts_utc"], utc=True)
     # Keep only rows where all four core series overlap
-    df = df.dropna(subset=["load_mwh", "solar_mwh", "wind_onshore_mwh", "wind_offshore_mwh"]).copy()
+    df = df.dropna(
+        subset=["load_mwh", "solar_mwh", "wind_onshore_mwh", "wind_offshore_mwh"]
+    ).copy()
 
-    df["renewables_mwh"] = df["solar_mwh"] + df["wind_onshore_mwh"] + df["wind_offshore_mwh"]
+    df["renewables_mwh"] = (
+        df["solar_mwh"] + df["wind_onshore_mwh"] + df["wind_offshore_mwh"]
+    )
     df["renewable_share_pct"] = (df["renewables_mwh"] / df["load_mwh"]) * 100
     df["residual_load_mwh"] = df["load_mwh"] - df["renewables_mwh"]
     return df
@@ -46,7 +50,9 @@ st.caption("Source: Bundesnetzagentur SMARD API • Stored in MySQL (`smard_ener
 df = load_energy_data()
 
 if df.empty:
-    st.warning("No overlapping hourly records found in MySQL. Run `python -m smard_energy_pipeline.main` first.")
+    st.warning(
+        "No overlapping hourly records found in MySQL. Run `python -m smard_energy_pipeline.main` first."
+    )
     st.stop()
 
 # Sidebar date filter
@@ -88,7 +94,7 @@ fig.add_trace(
         mode="lines",
         name="Solar (PV)",
         stackgroup="renewables",
-        line=dict(color="#F4B400", width=1),
+        line={"color": "#F4B400", "width": 1},
     )
 )
 fig.add_trace(
@@ -98,7 +104,7 @@ fig.add_trace(
         mode="lines",
         name="Wind Onshore",
         stackgroup="renewables",
-        line=dict(color="#4285F4", width=1),
+        line={"color": "#4285F4", "width": 1},
     )
 )
 fig.add_trace(
@@ -108,7 +114,7 @@ fig.add_trace(
         mode="lines",
         name="Wind Offshore",
         stackgroup="renewables",
-        line=dict(color="#0F9D58", width=1),
+        line={"color": "#0F9D58", "width": 1},
     )
 )
 fig.add_trace(
@@ -117,7 +123,7 @@ fig.add_trace(
         y=filtered["load_mwh"],
         mode="lines",
         name="Total Grid Load",
-        line=dict(color="#E8EAED", width=2.5),
+        line={"color": "#E8EAED", "width": 2.5},
     )
 )
 
@@ -125,12 +131,20 @@ fig.update_layout(
     xaxis_title="Timestamp (UTC)",
     yaxis_title="Energy (MWh)",
     hovermode="x unified",
-legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="left", x=0),
-    margin=dict(l=0, r=0, t=50, b=0),
+    legend={
+        "orientation": "h",
+        "yanchor": "bottom",
+        "y": 1.08,
+        "xanchor": "left",
+        "x": 0,
+    },
+    margin={"l": 0, "r": 0, "t": 50, "b": 0},
 )
 
 st.plotly_chart(fig, use_container_width=True)
 
 # Raw Data Expander
 with st.expander("Inspect aligned hourly records"):
-    st.dataframe(filtered.sort_values("ts_utc", ascending=False), use_container_width=True)
+    st.dataframe(
+        filtered.sort_values("ts_utc", ascending=False), use_container_width=True
+    )

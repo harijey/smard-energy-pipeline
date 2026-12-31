@@ -1,4 +1,5 @@
 from datetime import UTC, datetime
+from typing import Self
 
 import httpx
 from pydantic import BaseModel
@@ -21,7 +22,7 @@ class SmardClient:
     def close(self) -> None:
         self._client.close()
 
-    def __enter__(self) -> "SmardClient":
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *args: object) -> None:
@@ -42,7 +43,9 @@ class SmardClient:
         region: str = "DE",
         resolution: str = "hour",
     ) -> list[EnergyMeasurement]:
-        url = f"/{filter_id}/{region}/{filter_id}_{region}_{resolution}_{timestamp}.json"
+        url = (
+            f"/{filter_id}/{region}/{filter_id}_{region}_{resolution}_{timestamp}.json"
+        )
         resp = self._client.get(url)
         resp.raise_for_status()
 
