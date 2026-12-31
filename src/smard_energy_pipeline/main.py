@@ -1,8 +1,8 @@
 import logging
 
+from smard_energy_pipeline.db.mysql import upsert_measurements
 from smard_energy_pipeline.ingest.smard_client import EnergyMeasurement, SmardClient
 
-# Core German grid metrics (DE, hourly)
 METRICS: dict[int, str] = {
     410: "Total Grid Load",
     4068: "Solar (Photovoltaics)",
@@ -17,7 +17,9 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 
-def run_ingestion(region: str = "DE", resolution: str = "hour", chunks: int = 1) -> list[EnergyMeasurement]:
+def run_ingestion(
+    region: str = "DE", resolution: str = "hour", chunks: int = 2
+) -> list[EnergyMeasurement]:
     all_rows: list[EnergyMeasurement] = []
 
     with SmardClient() as client:
@@ -30,15 +32,21 @@ def run_ingestion(region: str = "DE", resolution: str = "hour", chunks: int = 1)
             )
             valid_rows = [r for r in raw_rows if r.value is not None]
             all_rows.extend(valid_rows)
-            logger.info("Fetched %d/%d valid rows for %s (%d)", len(valid_rows), len(raw_rows), name, filter_id)
+            logger.info(
+                "Fetched %d/%d valid rows for %s (%d)",
+                len(valid_rows),
+                len(raw_rows),
+                name,
+                filter_id,
+            )
 
-    # TODO: replace with upsert_measurements(all_rows) once postgres.py is wired up
     return all_rows
 
 
 def main() -> None:
-    rows = run_ingestion(region="DE", resolution="hour", chunks=1)
-    logger.info("Pipeline complete. Total valid records ready for DB: %d", len(rows))
+    rows = run_ingestion(region="DE", resolution="hour", chunks=2)
+    written = upsert_measurements(rows)
+    logger.info("Pipeline complete. Upserted %d records into MySQL.", written)
 
 
 if __name__ == "__main__":
